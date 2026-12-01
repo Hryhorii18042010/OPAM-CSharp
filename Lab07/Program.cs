@@ -92,7 +92,7 @@ namespace Library
         static void ShowMenu()
         {
             Console.WriteLine();
-            Console.WriteLine("=== Бібліотека ===");
+            Console.WriteLine("============== Бібліотека ===============");
             Console.WriteLine("1. Довідка про програму");
             Console.WriteLine("2. Вартість доставки книг");
             Console.WriteLine("3. Таблиця видач за жанрами і днями");

@@ -31,8 +31,12 @@ namespace Library
                 Console.WriteLine("=== Бібліотека ===");
                 Console.WriteLine("1. Показати всі книги");
                 Console.WriteLine("2. Додати книгу");
-                Console.WriteLine("3. Додати демонстраційні книги");
-                Console.WriteLine("4. Завдання попередніх лабораторних");
+                Console.WriteLine("3. Знайти книгу");
+                Console.WriteLine("4. Змінити книгу");
+                Console.WriteLine("5. Видалити книгу");
+                Console.WriteLine("6. Підсумки");
+                Console.WriteLine("7. Додати демонстраційні книги");
+                Console.WriteLine("8. Завдання попередніх лабораторних");
                 Console.WriteLine("0. Вихід");
                 Console.Write("Ваш вибір: ");
                 string choice = Console.ReadLine() ?? "";
@@ -49,10 +53,26 @@ namespace Library
                         Pause();
                         break;
                     case "3":
-                        SeedBooks(ids, titles, authors, years, genres, copies, issued, issueDates, ref bookCount, ref nextId);
+                        SearchBooks(ids, titles, authors, years, genres, copies, issued, issueDates, bookCount);
                         Pause();
                         break;
                     case "4":
+                        Console.WriteLine("Цей пункт буде додано на наступному етапі.");
+                        Pause();
+                        break;
+                    case "5":
+                        Console.WriteLine("Цей пункт буде додано на наступному етапі.");
+                        Pause();
+                        break;
+                    case "6":
+                        Console.WriteLine("Цей пункт буде додано на наступному етапі.");
+                        Pause();
+                        break;
+                    case "7":
+                        SeedBooks(ids, titles, authors, years, genres, copies, issued, issueDates, ref bookCount, ref nextId);
+                        Pause();
+                        break;
+                    case "8":
                         OldMenu(bookPrices, ref priceCount);
                         break;
                     case "0":
@@ -65,6 +85,92 @@ namespace Library
                         break;
                 }
             }
+        }
+
+        static void SearchBooks(int[] ids, string[] titles, string[] authors,
+            int[] years, string[] genres, int[] copies, bool[] issued,
+            DateTime[] issueDates, int count)
+        {
+            if (count == 0)
+            {
+                Console.WriteLine("Записів поки немає.");
+                return;
+            }
+
+            Console.WriteLine("1. Пошук за частиною назви");
+            Console.WriteLine("2. Пошук за кількістю примірників");
+            Console.Write("Ваш вибір: ");
+            string choice = Console.ReadLine() ?? "";
+            int found = 0;
+
+            if (choice == "1")
+            {
+                string query = ReadText("Частина назви: ");
+                for (int i = 0; i < count; i++)
+                {
+                    if (titles[i].Contains(query))
+                    {
+                        if (found == 0) PrintBookHeader();
+                        PrintBookRow(ids, titles, authors, years, genres, copies, issued, issueDates, i);
+                        found++;
+                    }
+                }
+            }
+            else if (choice == "2")
+            {
+                int from = ReadInt("Примірників від: ", 0, 10000);
+                int to = ReadInt("Примірників до: ", 0, 10000);
+                if (from > to)
+                {
+                    Console.WriteLine("Нижня межа більша за верхню.");
+                    return;
+                }
+
+                for (int i = 0; i < count; i++)
+                {
+                    if (copies[i] >= from && copies[i] <= to)
+                    {
+                        if (found == 0) PrintBookHeader();
+                        PrintBookRow(ids, titles, authors, years, genres, copies, issued, issueDates, i);
+                        found++;
+                    }
+                }
+            }
+            else
+            {
+                Console.WriteLine("Немає такого пункту.");
+                return;
+            }
+
+            if (found == 0)
+                Console.WriteLine("Книг не знайдено.");
+            else
+                Console.WriteLine($"Знайдено: {found}.");
+        }
+
+        static void PrintBookHeader()
+        {
+            Console.WriteLine($"{"№",4} {"Назва",-24} {"Автор",-23} {"Рік",5} {"Жанр",-12} {"Шт.",5} {"Видана",7} {"Дата видачі",12}");
+            Console.WriteLine(new string('-', 103));
+        }
+
+        static void PrintBookRow(int[] ids, string[] titles, string[] authors,
+            int[] years, string[] genres, int[] copies, bool[] issued,
+            DateTime[] issueDates, int i)
+        {
+            string state = issued[i] ? "так" : "ні";
+            string date = issued[i] ? issueDates[i].ToString("dd.MM.yyyy") : "-";
+            Console.WriteLine($"{ids[i],4} {titles[i],-24} {authors[i],-23} {years[i],5} {genres[i],-12} {copies[i],5} {state,7} {date,12}");
+        }
+
+        static int FindBookIndex(int[] ids, int count, int id)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (ids[i] == id)
+                    return i;
+            }
+            return -1;
         }
 
         static void OldMenu(double[] bookPrices, ref int count)
